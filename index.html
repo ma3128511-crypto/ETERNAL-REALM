@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ETERNAL REALM</title>
+<style>
+  *{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;gap:12px;max-width:500px;margin:auto;padding:12px;
+       padding-bottom:calc(12px + env(safe-area-inset-bottom));
+       background:#14172b;color:#fff;font-family:Tahoma,sans-serif;text-align:center}
+  .bar{direction:ltr;height:18px;background:#333a60;border-radius:9px;overflow:hidden;margin-top:6px}
+  #fill{height:100%;background:#e2546f;transition:width .2s}
+  #arena{direction:ltr;flex:1;min-height:200px;position:relative;overflow:hidden;border-radius:16px;
+         background:linear-gradient(#232848 72%,#3b5d45 72%)}
+  .char{position:absolute;bottom:26%;font-size:56px;line-height:1;transform:translateX(-50%)}
+  #sword{position:absolute;left:70%;top:0;font-size:36px;transform-origin:bottom left;transition:transform .1s}
+  #sword.swing{transform:rotate(70deg)}
+  #monster.hit{filter:brightness(2.5)}
+  #win{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       gap:16px;background:rgba(10,12,25,.9);font-size:24px;direction:rtl}
+  #win[hidden]{display:none}
+  .controls{direction:ltr;display:flex;gap:10px}
+  button{font:bold 20px Tahoma,sans-serif;padding:18px;border:0;border-radius:14px;
+         background:#c9cfe3;color:#14172b;touch-action:none}
+  .controls button{flex:1}
+  #attack{flex:2;background:#e0a52e}
+</style>
+</head>
+<body>
+  <h2>ETERNAL REALM</h2>
+
+  <div>
+    صحة الوحش: <b id="hp">100</b> HP
+    <div class="bar"><div id="fill"></div></div>
+  </div>
+
+  <div id="arena">
+    <div class="char" id="player">🧝<span id="sword">🗡️</span></div>
+    <div class="char" id="monster">👹</div>
+    <div id="win" hidden>
+      <strong>🏆 هُزم الوحش!</strong>
+      <button id="retry">إعادة اللعب</button>
+    </div>
+  </div>
+
+  <p id="msg"></p>
+
+  <div class="controls">
+    <button id="left" aria-label="يسار">◀</button>
+    <button id="attack">⚔️ هجوم</button>
+    <button id="right" aria-label="يمين">▶</button>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const MONSTER_X = 75;   // موقع الوحش (% من عرض الساحة)
+  const RANGE = 27;       // مدى السيف
+  const DAMAGE = 25;
+  let x, hp, dir = 0, ready = 0;
+
+  function draw() {
+    $('player').style.left = x + '%';
+    $('monster').style.left = MONSTER_X + '%';
+    $('monster').style.visibility = hp > 0 ? 'visible' : 'hidden';
+    $('hp').textContent = hp;
+    $('fill').style.width = hp + '%';
+    $('win').hidden = hp > 0;
+  }
+
+  function reset() {
+    x = 15;
+    hp = 100;
+    dir = 0;
+    $('msg').textContent = 'اقترب من الوحش ثم اهجم';
+    draw();
+  }
+
+  function attack() {
+    if (hp <= 0 || Date.now() < ready) return;
+    ready = Date.now() + 400;
+
+    $('sword').classList.add('swing');
+    setTimeout(() => $('sword').classList.remove('swing'), 150);
+
+    if (MONSTER_X - x > RANGE) {
+      $('msg').textContent = 'بعيد جدًا، اقترب أكثر';
+      return;
+    }
+
+    hp = Math.max(0, hp - DAMAGE);
+    $('msg').textContent = 'ضربة موفقة! الضرر ' + DAMAGE;
+    $('monster').classList.add('hit');
+    setTimeout(() => $('monster').classList.remove('hit'), 120);
+    draw();
+  }
+
+  function hold(button, direction) {
+    button.onpointerdown = () => dir = direction;
+    button.onpointerup = button.onpointercancel = button.onpointerleave = () => dir = 0;
+  }
+
+  hold($('left'), -1);
+  hold($('right'), 1);
+  $('attack').onpointerdown = attack;
+  $('retry').onclick = reset;
+  document.oncontextmenu = e => e.preventDefault();
+
+  setInterval(() => {
+    if (dir && hp > 0) {
+      x = Math.max(10, Math.min(58, x + dir));
+      draw();
+    }
+  }, 25);
+
+  reset();
+</script>
+</body>
+                                                              </html>
